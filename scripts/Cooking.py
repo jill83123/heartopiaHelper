@@ -227,7 +227,11 @@ class Cooking(DebugMixin, BaseTask):
 
     def _fireVisible(self):
         bx, by, bw, bh = self.bubbleRegionCoord
-        return bool(self._getMatchCords(self.backend.capture(bx, by, bw, bh), "fire"))
+        return bool(self._findFire(self.backend.capture(bx, by, bw, bh)))
+
+    def _findFire(self, img):
+        """找鍋鏟圖示。圖示有大小兩種(fire、fireSmall)，任一種認到就算"""
+        return self._getMatchCords(img, "fire") or self._getMatchCords(img, "fireSmall")
 
     def _loadDishImage(self):
         """讀取記錄的菜名截圖(灰階)，沒有記錄回傳 None。路徑可能含中文，用 numpy 解碼"""
@@ -336,7 +340,7 @@ class Cooking(DebugMixin, BaseTask):
             bubbleRegionImg = self.backend.capture(bx, by, bw, bh)
 
             startActionCords = self._getMatchCords(bubbleRegionImg, "startAction")
-            fireCords = self._getMatchCords(bubbleRegionImg, "fire")
+            fireCords = self._findFire(bubbleRegionImg)
             completedCords = self._getMatchCords(bubbleRegionImg, "completed")
             timerCords = self._getMatchCords(bubbleRegionImg, "timer")
 

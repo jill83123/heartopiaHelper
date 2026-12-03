@@ -229,7 +229,7 @@ HTML + class 的組合，要新增同類畫面時直接複製既有結構：
 以 1600 寬為基準；檔名（不含副檔名）就是模板名，`DEFAULT_THRESHOLDS` 的 key 與 `apiGetTemplateImages` 的 key 都用它。同名時非 `adb/` 的優先。
 
 - `templates/common/` — 各功能共用的按鈕（返回、關閉、取消、背包、工具欄、搜尋、維修盒…）；`common/adb/` 為手機版不同的圖（bagBtn、repairBoxItem、toolBtn）。
-- `templates/cooking/` — 料理（開始烹飪、火、完成、計時器、加號、萬能食材、調料）。
+- `templates/cooking/` — 料理（開始烹飪、火（鍋鏟，`fire` 與較小的 `fireSmall` 兩種大小）、完成、計時器、加號、萬能食材、調料）。
 - `templates/snowCarving/` — 雪雕（雪花、放置、開始、完成）。
 - `templates/fishing/` — 釣魚（咬鉤、拋竿鈕標記、新魚、篩選、香水、誘魚器、噴灑、使用）；`fishing/adb/` 為手機版（castBtn、perfumeBuff）。
 - `templates/food/` — 吃食物（體力圖示、體力不足提示、鎖頭、吃、使用次數標籤）；釣魚與採集共用。

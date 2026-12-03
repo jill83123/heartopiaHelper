@@ -344,6 +344,7 @@ def matchTemplate(screenImg, templatePath, threshold=0.8, scales=(1.0,), colorTo
 DEFAULT_THRESHOLDS = {
     "startAction": 0.65,
     "fire": 0.65,
+    "fireSmall": 0.65,
     "completed": 0.65,
     "timer": 0.32,  # 輪廓比對(見 EDGE_TEMPLATES)。實測有圖示 0.41~0.46，沒有圖示最高約 0.21
     "startCookBtn": 0.7,
