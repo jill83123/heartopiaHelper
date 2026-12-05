@@ -61,6 +61,7 @@ class Cooking(DebugMixin, BaseTask):
 
         # 五星停止: 收料理後留意提示卡上的星星，煮到五星就停止
         self.stopAtFiveStar = (config.get("stopAtFiveStar") or "").lower() == "true"
+        self.fiveStarHit = False  # 已煮到五星，只等剩下的煮完收完
 
         # 萬能食材: 開始烹飪按鈕不能按時，食材格有 + 號就用萬能食材補上
         self.useWildcard = (config.get("cookUseWildcard") or "").lower() == "true"
@@ -264,8 +265,12 @@ class Cooking(DebugMixin, BaseTask):
             return
         self.lastStarCheck = now
         if countStarRow(self.backend) >= FIVE_STAR_COUNT:
-            self.setLog("🌟 煮到五星料理，停止運行")
-            self.stop()
+            # 點一下空白處關掉五星提示，不再開始新的烹飪，等剩下的煮完、收完才停止(比照食材不足的做法)
+            self.setLog("🌟 煮到五星料理，收完剩下的就停止")
+            self._dismissPopup()
+            self.fiveStarHit = True
+            self.stopAtFiveStar = False
+            self.expectedCookQty = self.currentCookQty
 
     def _handleStartCookBtn(self, stopEvent):
         # 用區域變數保存，避免點擊執行緒同時清空計時
@@ -348,14 +353,15 @@ class Cooking(DebugMixin, BaseTask):
             if not self.waitingCheckQtySince:
                 if self.currentCookQty >= self.expectedCookQty:
                     stopEvent.wait(1)
-                    self.setLog(f"{'開始檢查剩下的是否煮完' if self.outOfIngredients else '已達期望數量，開始檢查是否完成'}...({FINISH_CHECK_SECONDS}s)")
+                    if not self.fiveStarHit:
+                        self.setLog(f"{'開始檢查剩下的是否煮完' if self.outOfIngredients else '已達期望數量，開始檢查是否完成'}...({FINISH_CHECK_SECONDS}s)")
                     self.waitingCheckQtySince = time.time()
             else:
                 if fireCords or completedCords or timerCords:
                     self.waitingCheckQtySince = time.time()
 
                 if self.waitingCheckQtySince and time.time() - self.waitingCheckQtySince > FINISH_CHECK_SECONDS:
-                    self.setLog("食材不足結束" if self.outOfIngredients else "✅ 已完成所有烹飪數量")
+                    self.setLog("食材不足結束" if self.outOfIngredients else "✅ 已收完剩下的料理" if self.fiveStarHit else "✅ 已完成所有烹飪數量")
                     self.stop()
 
             if completedCords:
